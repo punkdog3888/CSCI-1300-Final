@@ -1,0 +1,105 @@
+//
+// WorldView draws the world, the rover, and the status panel.
+//
+
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <fstream>
+using namespace std;
+
+#include "graphics/Window.h"
+#include "graphics/Color.h"
+#include "graphics/Point.h"
+#include "graphics/Triangle.h"
+#include "graphics/Rectangle.h"
+#include "graphics/Text.h"
+#include "WorldView.h"
+
+// The part after the colon is a member initializer list. It sets world and
+// rover before the constructor body runs, which is the only way to set a
+// reference member.
+WorldView::WorldView(World& theWorld, Rover& theRover)
+    : world(theWorld), rover(theRover) {
+}
+
+void WorldView::draw(Window& window, World world) {
+    // TODO: draw everything. Replace ALL of the code below with your own.
+    char gridSquare = '.';
+    int x;
+    int y;
+    vector<int> sSiteX;
+    vector<int> sSiteY;
+    int filler = window.getWidth()/100;
+
+    if (world.getWidth() > 20 || world.getWidth() < 1 || world.getHeight() > 20 || world.getHeight() < 1) {
+        return;
+    }
+
+    bool cSquare = false;
+    bool firstChargerFound = false;
+    if (world.getWidth() == 0 || world.getHeight() == 0) {
+        return;
+    }
+
+    int totalWidth  = (window.getWidth()-filler)*0.7  / world.getWidth();
+    int totalHeight = (window.getHeight()-filler)*0.7 / world.getHeight();
+
+    int sideLength = totalWidth;
+
+    if (world.getHeight() > world.getWidth()){
+        sideLength = totalHeight;
+    }
+
+    Rectangle infoPanel(Point((window.getWidth()*0.7)+filler*2, filler), (window.getWidth()*0.3)-filler*4,(window.getHeight()-filler*2), Color(119, 98, 255));
+    infoPanel.setOutlineColor(Color(37, 0, 125));
+    infoPanel.draw(window);
+
+    for (int row = 0; row < world.getHeight(); row++){
+        for (int column = 0; column < world.getWidth(); column++){
+            
+            gridSquare = world.getGridSquare(column, row);
+
+            Color color = Color(193, 68, 14);               // default
+            if (gridSquare == '#') { //rock
+                color = Color(161, 56, 0);                  
+            } else if (gridSquare == '.') { //Open ground         
+                color = Color(193, 68, 14);
+            } else if (gridSquare == '~') { //Sand
+                color = Color(255, 134, 69);
+            } else if (gridSquare == 'C') { //Charging Station
+                cSquare = true;
+            } else if (gridSquare == '*')  {
+                sSiteX.push_back(column);
+                sSiteY.push_back(row);
+                color = Color(193, 68, 14);
+            }
+            x = filler + column + (column*sideLength);
+            y = filler + row + (row*sideLength);
+
+            Rectangle gridSquare(Point(x, y), sideLength-1, sideLength-1, color);
+            gridSquare.draw(window);
+
+            if (cSquare){
+                Text cText("C", Point(x+(sideLength/2) - (filler/2), y+(sideLength/2) - (filler/2)), Color::Black, 1);
+                Rectangle chargeSquare(Point((double)x+(sideLength*0.1), (double)y+(sideLength*0.1)), 
+                sideLength*0.8, sideLength*0.8, Color::Yellow);
+
+                chargeSquare.setOutlineColor(Color(227, 223, 0));
+
+                chargeSquare.draw(window);
+                cText.draw(window);
+            }
+            if (!firstChargerFound){
+                startX = x+(sideLength/2) - (filler/2);
+                startY = y+(sideLength/2) - (filler/2);
+            }
+
+            cSquare = false;
+        }
+    }
+
+    // The rover's state, read through the reference to main's Rover.
+    Text exit("Escape: quit", Point(window.getWidth()*0.7+30, window.getHeight()*0.95), Color::LightGray, 1);
+    exit.draw(window);
+}
