@@ -11,6 +11,10 @@ Mission::Mission(string theCommands) {
     commands = theCommands;
 }
 
+void Mission::setMission(string theCommands){
+    commands = theCommands;
+}
+
 bool Mission::isQuit() {
     return commands == "quit";
 }

@@ -23,6 +23,10 @@ WorldView::WorldView(World& theWorld, Rover& theRover)
     : world(theWorld), rover(theRover) {
 }
 
+Location WorldView::getStartLocation(){
+    return startLocation;
+}
+
 void WorldView::draw(Window& window, World world) {
     // TODO: draw everything. Replace ALL of the code below with your own.
     char gridSquare = '.';
@@ -55,6 +59,7 @@ void WorldView::draw(Window& window, World world) {
     infoPanel.setOutlineColor(Color(37, 0, 125));
     infoPanel.draw(window);
 
+    //drawing the panels
     for (int row = 0; row < world.getHeight(); row++){
         for (int column = 0; column < world.getWidth(); column++){
             
@@ -91,15 +96,16 @@ void WorldView::draw(Window& window, World world) {
                 cText.draw(window);
             }
             if (!firstChargerFound){
-                startX = x+(sideLength/2) - (filler/2);
-                startY = y+(sideLength/2) - (filler/2);
+                startLocation = Location(column, row);
             }
 
             cSquare = false;
         }
     }
 
-    // The rover's state, read through the reference to main's Rover.
+    //drawing the rover
+    
+
     Text exit("Escape: quit", Point(window.getWidth()*0.7+30, window.getHeight()*0.95), Color::LightGray, 1);
     exit.draw(window);
 }

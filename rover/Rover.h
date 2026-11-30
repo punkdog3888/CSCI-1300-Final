@@ -47,6 +47,9 @@ public:
     string toString();
 
     void executeMission(Mission &mission);
+
+    Location getLocation();
+    Direction getDirection();
 };
 
 #endif //CSCI1300_CS1_ROVER_H

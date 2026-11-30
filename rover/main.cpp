@@ -13,8 +13,10 @@
 #include <string>
 using namespace std;
 
-#include "graphics/Window.h"
+
+
 #include "graphics/Color.h"
+#include "graphics/Window.h"
 
 #include "Location.h"
 #include "World.h"
@@ -27,7 +29,9 @@ int main() {
     const int WINDOW_WIDTH = 900;
     const int WINDOW_HEIGHT = 600;
     string missionLine;
+    Mission mission("");
     char command;
+    bool completed = false;
 
     // TODO: load the world from world.txt.
     ifstream worldFile("world.txt");
@@ -51,20 +55,26 @@ int main() {
 
     Window window(WINDOW_WIDTH, WINDOW_HEIGHT, "Rover Expedition");
     WorldView view(mars, rover);
-    while (getline(missions, missionLine)){
-        int i = 0;
-        while (window.isOpen() && i < missionLine.length()) {
-            // 1. Update: read input and change the program's state.
-            if (window.wasKeyPressed(Key::Escape)) {
-                window.close();
-            }
-            command = missionLine[i];
-            // 2. Clear, 3. draw, 4. show.
-            window.clear(Color::Black);
-            view.draw(window, mars);
-            window.update();
-        }
-    }
+    while (window.isOpen()){
 
+        if (window.wasKeyPressed(Key::Escape)) {
+            window.close();
+        }
+
+        if (!completed){
+           if (getline(missions, missionLine)){
+                if (missionLine != "" && missionLine[0] != '#') {
+                    mission.setMission(missionLine);
+                    rover.executeMission(mission);
+                }
+           } else {
+                completed = true;
+           }
+        }
+
+        window.clear(Color::Black);
+        view.draw(window, mars);
+        window.update();
+    }
     return 0;
 }

@@ -92,6 +92,8 @@ string Rover::toString() {
            + ", Battery: " + to_string(batteryLevel);
 }
 
+
+
 bool Rover::goForward() {
     if (batteryLevel < MOVE_COST) {
         return false;
@@ -152,4 +154,12 @@ void Rover::printCommandStatus(char command, bool wasSuccessful) {
         cout << "failed. ";
     }
     cout << toString() << endl;
+}
+
+Location Rover::getLocation(){
+    return location;
+}
+
+Direction Rover::getDirection(){
+    return heading;
 }

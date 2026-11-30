@@ -18,6 +18,7 @@ class Mission {
 
 public:
     Mission(string theCommands);
+    void setMission(string theCommands);
     bool isQuit();
     string getStatus();
     string getCommands();
