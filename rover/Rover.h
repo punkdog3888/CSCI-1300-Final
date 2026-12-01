@@ -13,14 +13,25 @@
 class Rover {
 private:
     static const char COMMAND_FORWARD = 'F';
+    static const char COMMAND_BACK = 'B';
     static const char COMMAND_LEFT = 'L';
     static const char COMMAND_RIGHT = 'R';
     static const char COMMAND_SCAN = 'S';
     static const char COMMAND_CHARGE = 'C';
+    static const char COMMAND_PHOTO = 'P';
+    static const char COMMAND_DRILL = 'D';
+    static const int SAND_MOVE_COST = 4;
+    static const int SAND_BACK_COST = 5;
     static const int MOVE_COST = 2;
+    static const int BACK_COST = 3;
+    static const int DRILL_COST = 5;
+    static const int PHOTO_COST = 1;
     static const int TURN_COST = 1;
     static const int SCAN_COST = 3;
     static const int FULL_CHARGE = 40;
+
+    int samplesCollected = 0;
+    bool photo = false;
 
     Location location;
     Direction heading;
@@ -38,6 +49,9 @@ private:
     bool goForward();
     bool charge();
     bool scan();
+    bool goBackward();
+    bool drill();
+    bool photograph();
 
     void printCommandStatus(char command, bool wasSuccessful);
 
@@ -54,6 +68,10 @@ public:
     Direction getDirection();
 
     vector<Location> getFoundSites();
+
+    bool getPhoto();
+    void clearPhotoAsk();
+    int getSamplesCollected();
 };
 
 #endif //CSCI1300_CS1_ROVER_H

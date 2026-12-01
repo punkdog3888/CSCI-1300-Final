@@ -29,6 +29,18 @@ World::World(ifstream& file) {
     }
 }
 
+bool World::isSand(Location location){
+    if (isOutOfBounds(location)){
+        return false;
+    }
+    return worldVector[location.getY()][location.getX()] == '~';
+}
+
+void World::takeSample(Location location){
+    if (!isOutOfBounds(location)){
+        worldVector[location.getY()][location.getX()] = '.';
+    }
+}
 
 bool World::isOutOfBounds(Location& location) {
     return !location.isWithinBounds(width, height);

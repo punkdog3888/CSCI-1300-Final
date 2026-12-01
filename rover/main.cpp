@@ -28,6 +28,7 @@ using namespace std;
 int main() {
     const int WINDOW_WIDTH = 900;
     const int WINDOW_HEIGHT = 600;
+    int photocount = 0;
     string missionLine;
     Mission mission("");
     bool completed = false;
@@ -35,11 +36,13 @@ int main() {
 
     // TODO: load the world from world.txt.
     ifstream worldFile("world.txt");
-    if (!worldFile.is_open()){
-        cerr << "world file failed to open." << endl;
+    World mars(worldFile);
+
+    ifstream checkFile("world.txt");
+    World checker;
+    if (!checker.validateFile(checkFile)){
         return 1;
     }
-    World mars(worldFile);
     
     Location startingLocation{0, 0};
     Rover rover(mars, mars.getFirstCharge(), Direction::EAST, 40);
@@ -95,6 +98,11 @@ int main() {
         window.clear(Color::Black);
         view.draw(window, mars);
         view.Draw_Rover(window);
+        if(rover.getPhoto()){
+            window.saveScreenshot("photo" + to_string(photocount) + ".png");
+            photocount++;
+            rover.clearPhotoAsk();
+        }
         window.update();
     }
     return 0;

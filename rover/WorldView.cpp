@@ -37,9 +37,6 @@ void WorldView::draw(Window& window, World world) {
     vector<int> sSiteY;
     int filler = window.getWidth()/100;
 
-    if (world.getWidth() > 20 || world.getWidth() < 1 || world.getHeight() > 20 || world.getHeight() < 1) {
-        return;
-    }
 
     bool cSquare = false;
     bool firstChargerFound = false;

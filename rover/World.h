@@ -33,6 +33,9 @@ public:
     Location getFirstCharge();
     bool isSample(Location location);
     bool validateFile(ifstream& file);
+    bool isSand(Location location);
+    void takeSample(Location location);
+    
 };
 
 #endif //CSCI1300_CS1_WORLD_H

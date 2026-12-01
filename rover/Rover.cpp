@@ -85,11 +85,49 @@ bool Rover::scan() {
 
             if (world.isSample(neighbor)){
                 foundSites.push_back(neighbor);
+                bool alreadyFound = false;
+                for (int i = 0; i < foundSites.size(); i++){
+                    if (foundSites[i].equals(neighbor)){
+                        alreadyFound = true;
+                    }
+                }
+                if (!alreadyFound){
+                    foundSites.push_back(neighbor);
+                }
             }
         }
     }
     return true;
 }
+
+bool Rover::drill(){
+    if (batteryLevel < DRILL_COST) {
+        return false;
+    }
+    for (int i = 0; i < foundSites.size(); i++){
+        if (foundSites[i].equals(location)){
+            foundSites.erase(foundSites.begin() + i);
+            world.takeSample(location);
+            samplesCollected++;
+            batteryLevel -= DRILL_COST;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Rover::photograph() {
+    if (batteryLevel < PHOTO_COST) {
+        return false;
+    }
+    batteryLevel -= PHOTO_COST;
+    photo = true;
+    return true;
+}
+
+bool Rover::getPhoto() {return photo;}
+void Rover::clearPhotoAsk() {photo = false;}
+int Rover::getSamplesCollected() {return samplesCollected;}
 
 bool Rover::isAtLocation(Location& position) {
     return location.equals(position);
@@ -112,9 +150,6 @@ string Rover::toString() {
 
 
 bool Rover::goForward() {
-    if (batteryLevel < MOVE_COST) {
-        return false;
-    }
     Location nextPossibleLocation = location;
     switch (heading) {
         case Direction::NORTH: nextPossibleLocation.decY();   // y increases to the south
@@ -130,8 +165,47 @@ bool Rover::goForward() {
     if (world.isOutOfBounds(nextPossibleLocation)) {
         return false; // command failed, tried to move outside world boundaries
     }
+
+    int cost = MOVE_COST;
+    if (world.isSand(nextPossibleLocation)){
+        cost = SAND_MOVE_COST;
+    }
+    if (batteryLevel < cost) {
+        return false;
+    }
+
     location = nextPossibleLocation;
-    batteryLevel -= MOVE_COST;
+    batteryLevel -= cost;
+    return true;
+}
+
+bool Rover::goBackward() {
+    Location nextPossibleLocation = location;
+    switch (heading) {
+        case Direction::NORTH: nextPossibleLocation.incY();   // y increases to the south
+            break;
+        case Direction::SOUTH: nextPossibleLocation.decY();
+            break;
+        case Direction::EAST: nextPossibleLocation.decX();
+            break;
+        case Direction::WEST: nextPossibleLocation.incX();
+            break;
+    }
+
+    if (world.isOutOfBounds(nextPossibleLocation)) {
+        return false; // command failed, tried to move outside world boundaries
+    }
+
+    int cost = BACK_COST;
+    if (world.isSand(nextPossibleLocation)){
+        cost = SAND_BACK_COST;
+    }
+    if (batteryLevel < cost) {
+        return false;
+    }
+
+    location = nextPossibleLocation;
+    batteryLevel -= cost;
     return true;
 }
 
@@ -143,6 +217,9 @@ bool Rover::executeCommand(const char command) {
         case COMMAND_RIGHT: wasSuccessful = turnRight(); break;
         case COMMAND_SCAN: wasSuccessful = scan(); break;
         case COMMAND_CHARGE: wasSuccessful = charge(); break;
+        case COMMAND_BACK: wasSuccessful = goBackward(); break;
+        case COMMAND_DRILL: wasSuccessful = drill(); break;
+        case COMMAND_PHOTO: wasSuccessful = photograph(); break;
         default:
             cout << "Command " << command << " failed. Invalid command."<< endl;
             return false;
