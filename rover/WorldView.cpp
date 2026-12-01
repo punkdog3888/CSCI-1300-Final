@@ -28,7 +28,7 @@ Location WorldView::getStartLocation(){
     return startLocation;
 }   
 
-void WorldView::draw(Window& window, World world) {
+void WorldView::draw(Window& window, World world, string mission) {
     // TODO: draw everything. Replace ALL of the code below with your own.
     char gridSquare = '.';
     int x;
@@ -110,6 +110,37 @@ void WorldView::draw(Window& window, World world) {
             Circle sampleMark(Point(centerX,centerY), gridSize*0.5, Color::Red);
             sampleMark.draw(window);
         }
+
+        if (goalSet) {
+            double goalX = filler + (sideLength + 1) * goalCell.getX();
+            double goalY = filler + (sideLength + 1) * goalCell.getY();
+            Rectangle goal(Point(goalX,goalY), sideLength-1, sideLength-1, Color::Transparent);
+            goal.setOutlineColor(Color::Green);
+            goal.draw(window);
+        }
+
+        int xLine = window.getWidth()*0.7 + filler*5;
+
+        Text missionText(mission, Point(window.getWidth()*0.7 + filler*5, window.getHeight()*0.2), Color::White, 1);
+        missionText.draw(window);
+
+        Text battText("Battery: " + to_string(rover.getBattery()) + "/40", Point(xLine,window.getHeight()*0.35), Color::White, 1);
+        Rectangle battBarOutline(Point(window.getWidth()*0.7+filler*5, window.getHeight()*0.4), 40 * filler * 0.5, 20, Color::Black);
+        Rectangle battBar(Point(window.getWidth()*0.7+filler*5, window.getHeight()*0.4), rover.getBattery()*filler*0.5, 20, Color::Green);
+        battBarOutline.setOutlineColor(Color::White);
+        battBarOutline.draw(window);
+        battBar.draw(window);
+        battText.draw(window);
+
+        Text step("Next: " + nextStep + " (" + to_string(missionTick) + " of " + to_string(missionLength) + ")", Point(xLine, window.getHeight()*0.25), Color::White, 1);
+        step.draw(window);
+
+        Location roverSpot = rover.getLocation();
+        Text positionOut("Position: (" + to_string((int)roverSpot.getX()) + ", " + to_string((int)roverSpot.getY()) + ")  Heading: " + rover.returnDirectionStr(), Point(xLine, window.getHeight()*0.3), Color::White, 1);
+        positionOut.draw(window);
+
+        Text goal("Goal: (" + to_string(goalCell.getX()) + ", " + to_string(goalCell.getY()) + ")", Point(xLine, window.getHeight()*0.27), Color::Red, 1);
+        goal.draw(window);
     }
 
     //drawing the rover
@@ -158,4 +189,35 @@ void WorldView::Draw_Rover(Window& window){
 
     Triangle roverSprite(p1, p2, p3, Color::White);
     roverSprite.draw(window);
+}
+
+bool WorldView::getCellAt(Window& window) {
+    if (gridSize <= 0){
+        return false;
+    }
+    int filler = window.getWidth()/100;
+    int px = window.getMouseX() - filler;
+    int py = window.getMouseY() - filler;
+    if (px < 0 || py < 0) {
+        return false;
+    }
+
+    Location clickCell(px / (gridSize + 1), py / (gridSize + 1));
+    if (world.isOutOfBounds(clickCell)) {
+        return false;
+    }
+    if (world.getGridSquare(clickCell.getX(), clickCell.getY()) == '#') {
+        return false;
+    }
+    goalCell = clickCell;
+    return true;
+}
+
+void WorldView::setGoal(Location newGoal) {
+    goalCell = newGoal;
+    goalSet = true;
+}
+
+void WorldView::clearGoal() {
+    goalSet = false;
 }

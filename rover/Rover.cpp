@@ -141,6 +141,10 @@ bool Rover::charge() {
     return false;
 }
 
+int Rover::getBattery(){
+    return batteryLevel;
+}
+
 string Rover::toString() {
     return "coordinates: " + location.toString()
            + ", Heading: " + directionToString(heading)
@@ -256,4 +260,8 @@ Location Rover::getLocation(){
 
 Direction Rover::getDirection(){
     return heading;
+}
+
+string Rover::returnDirectionStr(){
+    return directionToString(heading);
 }

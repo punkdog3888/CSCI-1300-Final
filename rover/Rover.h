@@ -66,12 +66,15 @@ public:
 
     Location getLocation();
     Direction getDirection();
+    int getBattery();
 
     vector<Location> getFoundSites();
 
     bool getPhoto();
     void clearPhotoAsk();
     int getSamplesCollected();
+
+    string returnDirectionStr();
 };
 
 #endif //CSCI1300_CS1_ROVER_H
