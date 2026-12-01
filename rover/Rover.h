@@ -27,6 +27,8 @@ private:
     int batteryLevel;
     World& world;
 
+    vector<Location> foundSites;
+
     string directionToString(Direction direction);
     bool isAtLocation(Location& position);
     void setPosition(Location next);
@@ -37,19 +39,21 @@ private:
     bool charge();
     bool scan();
 
-    bool executeCommand(char command);
     void printCommandStatus(char command, bool wasSuccessful);
 
 public:
     // TODO: You'll need additional member functions for this class
     Rover(World& mars, Location initialLocation, Direction initialHeading, int initialBatteryLevel);
 
+    bool executeCommand(char command);
     string toString();
 
     void executeMission(Mission &mission);
 
     Location getLocation();
     Direction getDirection();
+
+    vector<Location> getFoundSites();
 };
 
 #endif //CSCI1300_CS1_ROVER_H

@@ -21,6 +21,10 @@ string Rover::directionToString(Direction direction) {
     return "UNKNOWN";
 }
 
+vector<Location> Rover::getFoundSites(){
+    return foundSites;
+}
+
 Rover::Rover(World& mars, Location initialLocation, Direction initialHeading, int initialBatteryLevel) 
     : world(mars), batteryLevel(initialBatteryLevel){
     world = mars;
@@ -71,6 +75,19 @@ bool Rover::scan() {
     if (batteryLevel < SCAN_COST)
         return false;
     batteryLevel -= SCAN_COST;
+
+    for (int dy = -1; dy <= 1; dy++){
+        for (int dx = -1; dx <= 1; dx++){
+            Location neighbor;
+            if (dx != 0 || dy != 0){
+                neighbor = {location.getX() + dx, location.getY() + dy};
+            }
+
+            if (world.isSample(neighbor)){
+                foundSites.push_back(neighbor);
+            }
+        }
+    }
     return true;
 }
 

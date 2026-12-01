@@ -15,6 +15,7 @@ using namespace std;
 #include "graphics/Rectangle.h"
 #include "graphics/Text.h"
 #include "WorldView.h"
+#include "graphics/Circle.h"
 
 // The part after the colon is a member initializer list. It sets world and
 // rover before the constructor body runs, which is the only way to set a
@@ -25,7 +26,7 @@ WorldView::WorldView(World& theWorld, Rover& theRover)
 
 Location WorldView::getStartLocation(){
     return startLocation;
-}
+}   
 
 void WorldView::draw(Window& window, World world) {
     // TODO: draw everything. Replace ALL of the code below with your own.
@@ -103,6 +104,15 @@ void WorldView::draw(Window& window, World world) {
 
             cSquare = false;
         }
+
+        vector<Location> found = rover.getFoundSites();
+
+        for (int i = 0; i < found.size(); i++){
+            double centerX = filler + (sideLength+1) * found[i].getX() + (gridSize/2.0);
+            double centerY = filler + (sideLength+1) * found[i].getY() + (gridSize/2.0);
+            Circle sampleMark(Point(centerX,centerY), gridSize*0.5, Color::Red);
+            sampleMark.draw(window);
+        }
     }
 
     //drawing the rover
@@ -112,14 +122,15 @@ void WorldView::draw(Window& window, World world) {
     exit.draw(window);
 }
 
-void WorldView::Draw_Rover(Location location, Direction heading, Window& window){
+void WorldView::Draw_Rover(Window& window){
     Point center(0,0);
-    int radius = gridSize/2;
-    int rotator = radius*sqrt(2)/2;
+    int filler = window.getWidth()/100;
+    double radius = gridSize/2;
+    double rotator = radius*(sqrt(2)/2);
 
-    heading = rover.getDirection();
-    location = rover.getLocation();
-    center = Point(gridSize*location.getX() + (radius), gridSize*location.getY() + (radius));
+    Direction heading = rover.getDirection();
+    Location location = rover.getLocation();
+    center = Point(filler + (gridSize+1)*location.getX() + (radius), filler + (gridSize+1)*location.getY() + (radius));
 
     Point p1(0,0);
     Point p2(0,0);
@@ -128,8 +139,8 @@ void WorldView::Draw_Rover(Location location, Direction heading, Window& window)
     switch (heading){
         case Direction::NORTH:
             p1 = Point(center.x, center.y-(radius));
-            p2 = Point(center.x+(rotator), center.y-(rotator));
-            p3 = Point(center.x+(rotator), center.y-(rotator));
+            p2 = Point(center.x-(rotator), center.y+(rotator));
+            p3 = Point(center.x+(rotator), center.y+(rotator));
             break;
         case Direction::EAST:
             p1 = Point(center.x+radius,center.y);
@@ -137,9 +148,9 @@ void WorldView::Draw_Rover(Location location, Direction heading, Window& window)
             p3 = Point(center.x-rotator, center.y+rotator);
             break;
         case Direction::SOUTH:
-            p1 = Point(center.x, center.y-radius);
-            p2 = Point(center.x-rotator,center.y+rotator);
-            p3 = Point(center.x+rotator,center.y+rotator);
+            p1 = Point(center.x, center.y+radius);
+            p2 = Point(center.x+rotator,center.y-rotator);
+            p3 = Point(center.x-rotator,center.y-rotator);
             break;
         case Direction::WEST:
             p1 = Point(center.x-radius, center.y);
@@ -148,6 +159,6 @@ void WorldView::Draw_Rover(Location location, Direction heading, Window& window)
             break;
     }
 
-    Triangle roverSprite(p1, p2, p3, Color::Yellow);
+    Triangle roverSprite(p1, p2, p3, Color::White);
     roverSprite.draw(window);
 }

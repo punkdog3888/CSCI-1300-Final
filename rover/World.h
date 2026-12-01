@@ -30,6 +30,9 @@ public:
     int getWidth() { return width;}
     int getHeight() { return height;}
     char getGridSquare(int x, int y);
+    Location getFirstCharge();
+    bool isSample(Location location);
+    bool validateFile(ifstream& file);
 };
 
 #endif //CSCI1300_CS1_WORLD_H

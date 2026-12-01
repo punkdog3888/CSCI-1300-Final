@@ -28,7 +28,7 @@ public:
     // TODO: convert between cells and pixels: a cell to the pixel position
     // where it is drawn, and a mouse position to the cell under it.
     Location getStartLocation();
-    void Draw_Rover(Location location, Direction heading, Window& window);
+    void Draw_Rover(Window& window);
 private:
     // References to main's World and Rover, not copies. A reference member
     // has to be set in the constructor's member initializer list (see

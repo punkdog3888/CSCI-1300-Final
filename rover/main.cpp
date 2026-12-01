@@ -30,8 +30,8 @@ int main() {
     const int WINDOW_HEIGHT = 600;
     string missionLine;
     Mission mission("");
-    char command;
     bool completed = false;
+    int missionLength = missionLine.length();
 
     // TODO: load the world from world.txt.
     ifstream worldFile("world.txt");
@@ -42,7 +42,7 @@ int main() {
     World mars(worldFile);
     
     Location startingLocation{0, 0};
-    Rover rover(mars, startingLocation, Direction::EAST, 40);
+    Rover rover(mars, mars.getFirstCharge(), Direction::EAST, 40);
 
     // TODO: load the missions from missions.txt.
 
@@ -55,26 +55,46 @@ int main() {
 
     Window window(WINDOW_WIDTH, WINDOW_HEIGHT, "Rover Expedition");
     WorldView view(mars, rover);
+    int missionIndex = 0;
+    bool missionActive = false;
+
     while (window.isOpen()){
 
         if (window.wasKeyPressed(Key::Escape)) {
             window.close();
         }
 
-        if (!completed){
-           if (getline(missions, missionLine)){
-                if (missionLine != "" && missionLine[0] != '#') {
-                    mission.setMission(missionLine);
-                    rover.executeMission(mission);
+        if (!completed && window.wasKeyPressed(Key::Space)){
+            if (!missionActive) {
+                bool found = false;
+                while (!found && getline(missions, missionLine)){
+                    found = (missionLine != "" && missionLine[0] != '#');
+                }
+                if (found) {
+                    missionActive = true;
+                    missionIndex = 0;
+                } else {
+                    completed = true;
+                }
+            }
+
+            if (missionActive){
+                mission.setMission(missionLine);
+                Mission single(string(1, missionLine[missionIndex]));
+                rover.executeMission(single);
+                missionIndex++;
+                if (missionIndex >= missionLine.length()) {
+                    missionActive = false;
                 }
            } else {
                 completed = true;
+                missionIndex = 0;
            }
         }
 
         window.clear(Color::Black);
         view.draw(window, mars);
-        view.Draw_Rover(rover.getLocation(), rover.getDirection(), window);
+        view.Draw_Rover(window);
         window.update();
     }
     return 0;
