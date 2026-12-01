@@ -55,6 +55,8 @@ void WorldView::draw(Window& window, World world) {
         sideLength = totalHeight;
     }
 
+    gridSize = sideLength;
+
     Rectangle infoPanel(Point((window.getWidth()*0.7)+filler*2, filler), (window.getWidth()*0.3)-filler*4,(window.getHeight()-filler*2), Color(119, 98, 255));
     infoPanel.setOutlineColor(Color(37, 0, 125));
     infoPanel.draw(window);
@@ -108,4 +110,44 @@ void WorldView::draw(Window& window, World world) {
 
     Text exit("Escape: quit", Point(window.getWidth()*0.7+30, window.getHeight()*0.95), Color::LightGray, 1);
     exit.draw(window);
+}
+
+void WorldView::Draw_Rover(Location location, Direction heading, Window& window){
+    Point center(0,0);
+    int radius = gridSize/2;
+    int rotator = radius*sqrt(2)/2;
+
+    heading = rover.getDirection();
+    location = rover.getLocation();
+    center = Point(gridSize*location.getX() + (radius), gridSize*location.getY() + (radius));
+
+    Point p1(0,0);
+    Point p2(0,0);
+    Point p3(0,0);
+
+    switch (heading){
+        case Direction::NORTH:
+            p1 = Point(center.x, center.y-(radius));
+            p2 = Point(center.x+(rotator), center.y-(rotator));
+            p3 = Point(center.x+(rotator), center.y-(rotator));
+            break;
+        case Direction::EAST:
+            p1 = Point(center.x+radius,center.y);
+            p2 = Point(center.x-(rotator), center.y-rotator);
+            p3 = Point(center.x-rotator, center.y+rotator);
+            break;
+        case Direction::SOUTH:
+            p1 = Point(center.x, center.y-radius);
+            p2 = Point(center.x-rotator,center.y+rotator);
+            p3 = Point(center.x+rotator,center.y+rotator);
+            break;
+        case Direction::WEST:
+            p1 = Point(center.x-radius, center.y);
+            p2 = Point(center.x+rotator,center.y+rotator);
+            p3 = Point(center.x+rotator,center.y-rotator);
+            break;
+    }
+
+    Triangle roverSprite(p1, p2, p3, Color::Yellow);
+    roverSprite.draw(window);
 }

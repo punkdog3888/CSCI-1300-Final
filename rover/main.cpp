@@ -74,6 +74,7 @@ int main() {
 
         window.clear(Color::Black);
         view.draw(window, mars);
+        view.Draw_Rover(rover.getLocation(), rover.getDirection(), window);
         window.update();
     }
     return 0;
