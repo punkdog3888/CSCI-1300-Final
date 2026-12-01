@@ -33,6 +33,7 @@ int main() {
     Mission mission("");
     bool completed = false;
     int missionLength = missionLine.length();
+    int completedCommands = 0;
 
     // TODO: load the world from world.txt.
     ifstream worldFile("world.txt");
@@ -89,6 +90,9 @@ int main() {
                 if (missionIndex >= missionLine.length()) {
                     missionActive = false;
                 }
+                view.missionTick = missionIndex;
+                view.missionLength = missionLine.length();
+                view.nextStep = missionLine[missionIndex];
            } else {
                 completed = true;
                 missionIndex = 0;
@@ -96,7 +100,7 @@ int main() {
         }
 
         window.clear(Color::Black);
-        view.draw(window, mars);
+        view.draw(window, mars, missionLine);
         view.Draw_Rover(window);
         if(rover.getPhoto()){
             window.saveScreenshot("photo" + to_string(photocount) + ".png");

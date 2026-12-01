@@ -22,20 +22,27 @@ public:
 
     // Draws one frame's worth of everything. Call it between
     // window.clear() and window.update().
-    void draw(Window& window, World world);
+    void draw(Window& window, World world, string mission);
     // TODO: draw the grid, the charging stations, the goal, revealed sample
     // sites, the rover as a triangle, its path, and the status panel.
     // TODO: convert between cells and pixels: a cell to the pixel position
     // where it is drawn, and a mouse position to the cell under it.
     Location getStartLocation();
     void Draw_Rover(Window& window);
+    bool getCellAt(Window& window);
+    void setGoal(Location newGoal);
+    void clearGoal();
+    int missionTick = 0;
+    int missionLength = 0;
+    string nextStep = "";
 private:
     // References to main's World and Rover, not copies. A reference member
     // has to be set in the constructor's member initializer list (see
     // WorldView.cpp).
     World& world;
     Rover& rover;
-
+    Location goalCell;
+    bool goalSet = false;
     // ---- PLACEHOLDER: delete these when you write your own draw(). ----
     // They let the default view show a triangle wandering around the
     // window, so you can tell the program is running.
