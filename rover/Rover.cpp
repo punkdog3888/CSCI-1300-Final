@@ -249,17 +249,21 @@ bool Rover::executeCommand(const char command) {
     sitesScanned = 0;
     bool wasSuccessful = false;
     switch (command) {
-        case COMMAND_FORWARD: wasSuccessful = goForward(); break;
-        case COMMAND_LEFT: wasSuccessful = turnLeft(); break;
-        case COMMAND_RIGHT: wasSuccessful = turnRight(); break;
-        case COMMAND_SCAN: wasSuccessful = scan(); break;
-        case COMMAND_CHARGE: wasSuccessful = charge(); break;
-        case COMMAND_BACK: wasSuccessful = goBackward(); break;
-        case COMMAND_DRILL: wasSuccessful = drill(); break;
-        case COMMAND_PHOTO: wasSuccessful = photograph(); break;
+        case COMMAND_FORWARD: wasSuccessful = goForward(); reset = false; break;
+        case COMMAND_LEFT: wasSuccessful = turnLeft(); reset = false; break;
+        case COMMAND_RIGHT: wasSuccessful = turnRight(); reset = false; break;
+        case COMMAND_SCAN: wasSuccessful = scan(); reset = false; break;
+        case COMMAND_CHARGE: 
+            wasSuccessful = charge(); 
+            reset = wasSuccessful;
+            break;
+        case COMMAND_BACK: wasSuccessful = goBackward(); reset = false; break;
+        case COMMAND_DRILL: wasSuccessful = drill(); reset = false; break;
+        case COMMAND_PHOTO: wasSuccessful = photograph(); reset = false; break;
         default:
             std::cout << "Command " << command << " failed." << endl;
             lastReason = "invalid command";
+            reset = false;
             break;
     }
     printCommandStatus(command, wasSuccessful);
@@ -271,7 +275,9 @@ void Rover::executeMission(Mission& mission) {
     for (char command: mission.getCommands()) {
         bool successful = executeCommand(command);
         if (successful) {
-            mission.incrementSuccessfulCommandCount();
+            mission.addSComm();
+        } else {
+            mission.addRComm();
         }
         goalReached = goalReached || isAtLocation(mission.getGoal());
     }
@@ -289,7 +295,7 @@ void Rover::printCommandStatus(char command, bool wasSuccessful) {
             std::cout << "Samples collected. Total samples: " << samplesCollected << endl;
         }
     } else {
-        std::cout << "failed. ";
+        std::cout << "Command Failed: " << lastReason;
     }
     std::cout << toString() << endl;
 }
@@ -304,4 +310,20 @@ Direction Rover::getDirection(){
 
 string Rover::returnDirectionStr(){
     return directionToString(heading);
+}
+
+void Rover::outputToFile(int mission, string commands, int goal_x, int goal_y, int sComms, int rComms, bool goal_reached, bool reset, int samples, int battery){
+    mission_summary.open("mission_summary.csv", ios::out | ios::app);
+    mission_summary 
+         << mission << ","
+         << commands << ","
+         << goal_x << ","
+         << goal_y << ","
+         << sComms << ","
+         << rComms << ","
+         << toResp(goal_reached) << ","
+         << toResp(reset) << ","
+         << samples << ","
+         << battery << "\n";
+    mission_summary.close();
 }

@@ -21,9 +21,10 @@ bool Mission::isQuit() {
 
 string Mission::getStatus() {
     string status = "-----Mission Complete!-----\n";
-    status += "Number of Successful Commands: " + to_string(numSuccessfulCommands) + "\n";
+    status += "Number of Successful Commands: " + to_string(sComms) + "\n";
     if (goalReached) {
         status += "Goal reached!\n";
+        
     }
     return status;
 }
@@ -44,6 +45,10 @@ void Mission::setGoalReached(bool successOrFailure) {
     goalReached = successOrFailure;
 }
 
-void Mission::incrementSuccessfulCommandCount() {
-    numSuccessfulCommands++;
+void Mission::addSComm() {
+    sComms++;
+}
+
+void Mission::addRComm() {
+    rComms++;
 }

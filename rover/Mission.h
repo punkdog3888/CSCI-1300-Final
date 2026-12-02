@@ -13,8 +13,6 @@ using namespace std;
 class Mission {
     Location goal;
     string commands;
-    bool goalReached = false;
-    int numSuccessfulCommands = 0;
 
 public:
     Mission(string theCommands);
@@ -25,7 +23,13 @@ public:
     Location& getGoal();
     void setGoal(Location& newGoal);
     void setGoalReached(bool successOrFailure);
-    void incrementSuccessfulCommandCount();
+    void addSComm();
+    void addRComm();
+
+    int sComms = 0;
+    int rComms = 0;
+
+    bool goalReached = false;
 };
 
 #endif //CSCI1300_CS1_MISSION_H

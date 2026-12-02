@@ -40,6 +40,9 @@ int main() {
     double autoTimer = 0;
     Location goal;
 
+    ofstream clearing("mission_summary.csv");
+    clearing << "mission,commands,goal_x,goal_y,successful,rejected,goal_reached,reset,samples,battery" << endl;
+    clearing.close();
 
     int totalMissions = 0;
     ifstream count("missions.txt");
@@ -149,6 +152,7 @@ int main() {
             if (missionIndex >= (int)missionLine.length()) {
                 missionActive = false;
                 autoRun = false;
+                rover.outputToFile(missionNumber, missionLine, goal.getX(), goal.getY(), mission.sComms, mission.rComms, mission.goalReached, rover.reset, rover.getSamplesCollected(), rover.getBattery());
             }
             view.missionTick = missionIndex;
             view.missionLength = missionLine.length();
