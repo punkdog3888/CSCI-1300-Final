@@ -8,7 +8,7 @@
 #include "Location.h"
 #include "Mission.h"
 #include "World.h"
-
+#include "fstream"
 
 class Rover {
 private:
@@ -41,11 +41,19 @@ private:
     int batteryLevel;
     World& world;
 
+    fstream mission_summary;
+
     vector<Location> foundSites;
 
     string directionToString(Direction direction);
     bool isAtLocation(Location& position);
     void setPosition(Location next);
+    string toResp(bool input){
+        if(input){
+            return "yes";
+        }
+        else {return "no";}
+    }
 
     bool turnLeft();
     bool turnRight();
@@ -66,6 +74,7 @@ public:
     string toString();
 
     void executeMission(Mission &mission);
+    bool reset = false;
 
     Location getLocation();
     Direction getDirection();
@@ -78,6 +87,8 @@ public:
     int getSamplesCollected();
 
     string returnDirectionStr();
+
+    void outputToFile(int mission, string commands, int goal_x, int goal_y, int sComms, int rComms, bool goal_reached, bool reset, int samples, int battery);
 };
 
 #endif //CSCI1300_CS1_ROVER_H
