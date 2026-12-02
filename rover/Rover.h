@@ -33,6 +33,9 @@ private:
     int samplesCollected = 0;
     bool photo = false;
 
+    string lastReason;
+    int sitesScanned = 0;
+
     Location location;
     Direction heading;
     int batteryLevel;

@@ -38,8 +38,10 @@ void Rover::setPosition(Location next) {
 }
 
 bool Rover::turnLeft() {
-    if (batteryLevel < TURN_COST)
+    if (batteryLevel < TURN_COST){
+        lastReason = "insufficient battery";
         return false;
+    }
     switch (heading) {
         case Direction::NORTH: heading = Direction::WEST;
             break;
@@ -55,8 +57,10 @@ bool Rover::turnLeft() {
 }
 
 bool Rover::turnRight() {
-    if (batteryLevel < TURN_COST)
+    if (batteryLevel < TURN_COST){
+        lastReason = "insufficient battery";
         return false;
+    }
     switch (heading) {
         case Direction::NORTH: heading = Direction::EAST;
             break;
@@ -72,9 +76,13 @@ bool Rover::turnRight() {
 }
 
 bool Rover::scan() {
-    if (batteryLevel < SCAN_COST)
+    int amountFound = 0;
+    if (batteryLevel < SCAN_COST){
+        lastReason = "insufficient battery";
         return false;
+    }
     batteryLevel -= SCAN_COST;
+    sitesScanned = 0;
 
     for (int dy = -1; dy <= 1; dy++){
         for (int dx = -1; dx <= 1; dx++){
@@ -84,7 +92,6 @@ bool Rover::scan() {
             }
 
             if (world.isSample(neighbor)){
-                foundSites.push_back(neighbor);
                 bool alreadyFound = false;
                 for (int i = 0; i < foundSites.size(); i++){
                     if (foundSites[i].equals(neighbor)){
@@ -93,31 +100,41 @@ bool Rover::scan() {
                 }
                 if (!alreadyFound){
                     foundSites.push_back(neighbor);
+                    amountFound++;
                 }
             }
         }
     }
+    sitesScanned = amountFound;
     return true;
 }
 
 bool Rover::drill(){
-    if (batteryLevel < DRILL_COST) {
-        return false;
-    }
+    bool found = false;
     for (int i = 0; i < foundSites.size(); i++){
         if (foundSites[i].equals(location)){
             foundSites.erase(foundSites.begin() + i);
             world.takeSample(location);
             samplesCollected++;
             batteryLevel -= DRILL_COST;
-            return true;
+            found = true;
         }
+    }
+    if (!found){
+        lastReason = "No sample site present";
+        return false;
+    } else if (batteryLevel < DRILL_COST) {
+        lastReason = "insufficient battery";
+        return false;
+    } else if (found){
+        return true;
     }
     return false;
 }
 
 bool Rover::photograph() {
     if (batteryLevel < PHOTO_COST) {
+        lastReason = "insufficient battery";
         return false;
     }
     batteryLevel -= PHOTO_COST;
@@ -138,6 +155,7 @@ bool Rover::charge() {
         batteryLevel = FULL_CHARGE;
         return true;
     }
+    lastReason = "Not a charging station";
     return false;
 }
 
@@ -167,6 +185,7 @@ bool Rover::goForward() {
     }
 
     if (world.isOutOfBounds(nextPossibleLocation)) {
+        lastReason = "Out of bounds.";
         return false; // command failed, tried to move outside world boundaries
     }
 
@@ -174,7 +193,12 @@ bool Rover::goForward() {
     if (world.isSand(nextPossibleLocation)){
         cost = SAND_MOVE_COST;
     }
+    if (world.isRock(nextPossibleLocation)){
+        lastReason = "cannot progress, next tile is rock.";
+        return false;
+    }
     if (batteryLevel < cost) {
+        lastReason = "insufficient battery";
         return false;
     }
 
@@ -197,7 +221,13 @@ bool Rover::goBackward() {
     }
 
     if (world.isOutOfBounds(nextPossibleLocation)) {
+        lastReason = "Out of Bounds";
         return false; // command failed, tried to move outside world boundaries
+    }
+
+    if (world.isRock(nextPossibleLocation)){
+        lastReason = "Cannot progress, next tile is rock";
+        return false;
     }
 
     int cost = BACK_COST;
@@ -205,6 +235,7 @@ bool Rover::goBackward() {
         cost = SAND_BACK_COST;
     }
     if (batteryLevel < cost) {
+        lastReason = "insufficient battery";
         return false;
     }
 
@@ -214,6 +245,8 @@ bool Rover::goBackward() {
 }
 
 bool Rover::executeCommand(const char command) {
+    lastReason = "";
+    sitesScanned = 0;
     bool wasSuccessful = false;
     switch (command) {
         case COMMAND_FORWARD: wasSuccessful = goForward(); break;
@@ -225,8 +258,9 @@ bool Rover::executeCommand(const char command) {
         case COMMAND_DRILL: wasSuccessful = drill(); break;
         case COMMAND_PHOTO: wasSuccessful = photograph(); break;
         default:
-            cout << "Command " << command << " failed. Invalid command."<< endl;
-            return false;
+            std::cout << "Command " << command << " failed." << endl;
+            lastReason = "invalid command";
+            break;
     }
     printCommandStatus(command, wasSuccessful);
     return wasSuccessful;
@@ -245,13 +279,19 @@ void Rover::executeMission(Mission& mission) {
 }
 
 void Rover::printCommandStatus(char command, bool wasSuccessful) {
-    cout << "Command " << command << " ";
+    std::cout << "Command " << command << " ";
     if (wasSuccessful) {
-        cout << "succeeded. ";
+        std::cout << "succeeded. ";
+        if (command == COMMAND_SCAN) {
+            std::cout << "Scan found" << sitesScanned << " new sample site(s)" << endl;
+        }
+        if (command == COMMAND_DRILL) {
+            std::cout << "Samples collected. Total samples: " << samplesCollected << endl;
+        }
     } else {
-        cout << "failed. ";
+        std::cout << "failed. ";
     }
-    cout << toString() << endl;
+    std::cout << toString() << endl;
 }
 
 Location Rover::getLocation(){

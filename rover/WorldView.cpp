@@ -12,6 +12,7 @@ using namespace std;
 #include "graphics/Color.h"
 #include "graphics/Point.h"
 #include "graphics/Triangle.h"
+#include "graphics/Line.h"
 #include "graphics/Rectangle.h"
 #include "graphics/Text.h"
 #include "WorldView.h"
@@ -144,6 +145,14 @@ void WorldView::draw(Window& window, World world, string mission) {
 
         Text missionNum("Mission " + to_string(missionNumber) + " of " + to_string(totalMissions), Point(xLine, window.getHeight()*0.1), Color::Yellow, 2);
         missionNum.draw(window);
+
+        Text sampleNumber("Samples collected: " + to_string(rover.getSamplesCollected()), Point(xLine, window.getHeight()*0.45), Color::Purple, 1);
+        sampleNumber.draw(window);
+
+        for (int i = 0; i + 1 < path.size(); i++){
+            Line pathLine(path[i], path[i+1], Color::White);
+            pathLine.draw(window);
+        }
     }
 
     //drawing the rover
@@ -191,6 +200,7 @@ void WorldView::Draw_Rover(Window& window){
     }
 
     Triangle roverSprite(p1, p2, p3, Color::White);
+    path.push_back(center);
     roverSprite.draw(window);
 }
 
@@ -223,4 +233,8 @@ void WorldView::setGoal(Location newGoal) {
 
 void WorldView::clearGoal() {
     goalSet = false;
+}
+
+void WorldView::clearLine(){
+        path.clear();
 }

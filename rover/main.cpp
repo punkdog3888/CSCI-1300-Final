@@ -28,6 +28,7 @@ using namespace std;
 int main() {
     const int WINDOW_WIDTH = 900;
     const int WINDOW_HEIGHT = 600;
+    const double TIMER_SET = 0.3;
     int photocount = 0;
     string missionLine;
     Mission mission("");
@@ -76,6 +77,7 @@ int main() {
     int missionIndex = 0;
     bool missionActive = false;
     int missionNumber = 0;
+    bool loadNext = true;
 
     while (window.isOpen()){
         view.totalMissions = totalMissions;
@@ -83,48 +85,74 @@ int main() {
             window.close();
         }
 
-    if (window.wasMouseClicked()){
-        if (!completed && missionIndex == 0){
-            bool hit = view.getCellAt(window); 
-            goal = view.getGoalCell();
-            if (hit){
-                goalSet = true;
-                goal = view.getGoalCell();
-            }
-        } 
-}
-
-        if (!completed && window.wasKeyPressed(Key::Space)){
-            if (!missionActive) {
-                bool found = false;
-                while (!found && getline(missions, missionLine)){
-                    found = (missionLine != "" && missionLine[0] != '#');
-                }
-                if (found) {
-                    missionActive = true;
-                    missionIndex = 0;
-                    missionNumber++;
-                    view.missionNumber = missionNumber;
-                } else {
-                    completed = true;
-                }
+        if (window.wasKeyPressed('N') && !missionActive && missionNumber > 0){
+            loadNext = true;
+            view.clearLine();
+        }
+        
+        if (!completed && loadNext){
+            loadNext = false;
+            bool found = false;
+            while (!found && getline(missions, missionLine)){
+                found = (missionLine != "" && missionLine[0] != '#');
             }
 
-            if (missionActive){
-                mission.setMission(missionLine);
-                Mission single(string(1, missionLine[missionIndex]));
-                rover.executeMission(single);
-                missionIndex++;
-                if (missionIndex >= missionLine.length()) {
-                    missionActive = false;
-                }
-                view.missionTick = missionIndex;
-                view.missionLength = missionLine.length();
-                view.nextStep = missionLine[missionIndex];
-           } else {
-                completed = true;
+            if (found) {
+                missionActive = true;
                 missionIndex = 0;
-           }
+                missionNumber++;
+                view.missionNumber = missionNumber;
+                view.missionTick = 0;
+                view.missionLength = missionLine.length();
+                view.nextStep = missionLine[0];
+                goalSet = false;
+                autoRun  = false;
+                view.clearGoal();
+            } else {
+                completed = true;
+            }
+        }
+        if (window.wasMouseClicked()){
+            if (!completed && missionIndex == 0){
+                bool hit = view.getCellAt(window); 
+                goal = view.getGoalCell();
+                if (hit){
+                    goalSet = true;
+                    goal = view.getGoalCell();
+                }
+            } 
+        }
+
+        bool runNext = false;
+
+        if (goalSet && missionActive && window.wasKeyPressed(Key::Space)) {
+            runNext = true;
+        }
+
+        if (goalSet && missionActive && window.wasKeyPressed(Key::Enter)){
+            autoRun = true;
+            autoTimer = TIMER_SET;
+        }
+
+        if (autoRun) {
+            autoTimer += window.getDeltaTime();
+            if (autoTimer >= TIMER_SET){
+                autoTimer = 0;
+                runNext = true;
+            }
+        }
+
+        if (runNext){
+            Mission single(string(1, missionLine[missionIndex]));
+            rover.executeMission(single);
+            missionIndex++;
+            if (missionIndex >= (int)missionLine.length()) {
+                missionActive = false;
+                autoRun = false;
+            }
+            view.missionTick = missionIndex;
+            view.missionLength = missionLine.length();
+            view.nextStep = missionLine[missionIndex];
         }
 
         window.clear(Color::Black);

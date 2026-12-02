@@ -38,6 +38,7 @@ public:
     int totalMissions = 0;
     int missionNumber = 0;
     Location getGoalCell() { return goalCell; }
+    void clearLine();
 private:
     // References to main's World and Rover, not copies. A reference member
     // has to be set in the constructor's member initializer list (see
@@ -45,6 +46,7 @@ private:
     World& world;
     Rover& rover;
     Location goalCell;
+    vector<Point> path;
     bool goalSet = false;
     // ---- PLACEHOLDER: delete these when you write your own draw(). ----
     // They let the default view show a triangle wandering around the
