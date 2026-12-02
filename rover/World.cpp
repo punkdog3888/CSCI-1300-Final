@@ -144,3 +144,10 @@ bool World::validateFile(ifstream& file){
     return true;
 
 }
+
+bool World::isRock(Location location){
+    if (worldVector[location.getY()][location.getX()] == '#'){
+        return true;
+    }
+    return false;
+}
