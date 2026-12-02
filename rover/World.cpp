@@ -47,6 +47,9 @@ bool World::isOutOfBounds(Location& location) {
 }
 
 bool World::isLocationAChargingStation(Location &location) {
+    if(worldVector[location.getY()][location.getX()] == 'C'){
+        return true;
+    }
     return false; // TODO
 }
 

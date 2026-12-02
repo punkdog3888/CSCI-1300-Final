@@ -35,6 +35,9 @@ public:
     int missionTick = 0;
     int missionLength = 0;
     string nextStep = "";
+    int totalMissions = 0;
+    int missionNumber = 0;
+    Location getGoalCell() { return goalCell; }
 private:
     // References to main's World and Rover, not copies. A reference member
     // has to be set in the constructor's member initializer list (see

@@ -141,6 +141,9 @@ void WorldView::draw(Window& window, World world, string mission) {
 
         Text goal("Goal: (" + to_string(goalCell.getX()) + ", " + to_string(goalCell.getY()) + ")", Point(xLine, window.getHeight()*0.27), Color::Red, 1);
         goal.draw(window);
+
+        Text missionNum("Mission " + to_string(missionNumber) + " of " + to_string(totalMissions), Point(xLine, window.getHeight()*0.1), Color::Yellow, 2);
+        missionNum.draw(window);
     }
 
     //drawing the rover
@@ -209,7 +212,7 @@ bool WorldView::getCellAt(Window& window) {
     if (world.getGridSquare(clickCell.getX(), clickCell.getY()) == '#') {
         return false;
     }
-    goalCell = clickCell;
+    setGoal(clickCell);
     return true;
 }
 

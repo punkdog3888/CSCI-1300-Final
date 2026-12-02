@@ -33,7 +33,21 @@ int main() {
     Mission mission("");
     bool completed = false;
     int missionLength = missionLine.length();
-    int completedCommands = 0;
+    bool goalSet = false;
+    bool goalReached = false;
+    bool autoRun = false;
+    double autoTimer = 0;
+    Location goal;
+
+
+    int totalMissions = 0;
+    ifstream count("missions.txt");
+    string countline;
+    while (getline(count,countline)){
+        if(countline != "" && countline[0] != '#'){
+            totalMissions++;
+        }
+    }
 
     // TODO: load the world from world.txt.
     ifstream worldFile("world.txt");
@@ -61,12 +75,24 @@ int main() {
     WorldView view(mars, rover);
     int missionIndex = 0;
     bool missionActive = false;
+    int missionNumber = 0;
 
     while (window.isOpen()){
-
+        view.totalMissions = totalMissions;
         if (window.wasKeyPressed(Key::Escape)) {
             window.close();
         }
+
+    if (window.wasMouseClicked()){
+        if (!completed && missionIndex == 0){
+            bool hit = view.getCellAt(window); 
+            goal = view.getGoalCell();
+            if (hit){
+                goalSet = true;
+                goal = view.getGoalCell();
+            }
+        } 
+}
 
         if (!completed && window.wasKeyPressed(Key::Space)){
             if (!missionActive) {
@@ -77,6 +103,8 @@ int main() {
                 if (found) {
                     missionActive = true;
                     missionIndex = 0;
+                    missionNumber++;
+                    view.missionNumber = missionNumber;
                 } else {
                     completed = true;
                 }
