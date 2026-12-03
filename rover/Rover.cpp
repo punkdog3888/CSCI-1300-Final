@@ -112,10 +112,11 @@ bool Rover::drill(){
     bool found = false;
     for (int i = 0; i < foundSites.size(); i++){
         if (foundSites[i].equals(location)){
-            foundSites.erase(foundSites.begin() + i);
-            world.takeSample(location);
-            samplesCollected++;
-            batteryLevel -= DRILL_COST;
+            if(batteryLevel >= DRILL_COST){
+                foundSites.erase(foundSites.begin() + i);
+                world.takeSample(location);
+                samplesCollected++;
+            }
             found = true;
         }
     }
@@ -126,6 +127,7 @@ bool Rover::drill(){
         lastReason = "insufficient battery";
         return false;
     } else if (found){
+        batteryLevel -= DRILL_COST;
         return true;
     }
     return false;
@@ -266,6 +268,7 @@ bool Rover::executeCommand(const char command) {
             break;
     }
     printCommandStatus(command, wasSuccessful);
+    successful = wasSuccessful;
     return wasSuccessful;
 }
 

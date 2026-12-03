@@ -35,7 +35,6 @@ int main() {
     bool completed = false;
     int missionLength = missionLine.length();
     bool goalSet = false;
-    bool goalReached = false;
     bool autoRun = false;
     double autoTimer = 0;
     Location goal;
@@ -65,6 +64,7 @@ int main() {
     
     Location startingLocation{0, 0};
     Rover rover(mars, mars.getFirstCharge(), Direction::EAST, 40);
+    rover.missionLength = missionLength;
 
     // TODO: load the missions from missions.txt.
 
@@ -119,6 +119,8 @@ int main() {
             if (!completed && missionIndex == 0){
                 bool hit = view.getCellAt(window); 
                 goal = view.getGoalCell();
+                mission.setGoal(goal);
+                mission.setGoalReached(rover.getLocation().equals(goal));
                 if (hit){
                     goalSet = true;
                     goal = view.getGoalCell();
@@ -148,10 +150,28 @@ int main() {
         if (runNext){
             Mission single(string(1, missionLine[missionIndex]));
             rover.executeMission(single);
+            if (rover.successful){
+                mission.addSComm();
+            } else {
+                mission.addRComm();
+            }
             missionIndex++;
             if (missionIndex >= (int)missionLine.length()) {
                 missionActive = false;
                 autoRun = false;
+                Location tempL = rover.getLocation();
+                cout << "Mission complete!" << endl;
+                cout << "Rover ended at coordinates: (" << tempL.getX() << ", " << tempL.getY() << ") with heading " << rover.directionToString(rover.getDirection()) << " and battery " << rover.getBattery() << endl;
+                cout << "Successful commands: " << mission.sComms << " Rejected commands: " << mission.rComms << " Samples collected: " << rover.getSamplesCollected() << endl;
+                if (mission.goalReached && rover.reset){
+                    cout << "Goal reached and rover reset." << endl;
+                } else if (!mission.goalReached && rover.reset){
+                    cout << "Goal not reached but rover reset." << endl;
+                } else if (mission.goalReached && !rover.reset){
+                    cout << "Goal reached but rover not reset." << endl;
+                } else {
+                    cout << "Goal not reached and rover not reset." << endl;
+                }
                 rover.outputToFile(missionNumber, missionLine, goal.getX(), goal.getY(), mission.sComms, mission.rComms, mission.goalReached, rover.reset, rover.getSamplesCollected(), rover.getBattery());
             }
             view.missionTick = missionIndex;
