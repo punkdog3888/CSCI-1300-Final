@@ -45,7 +45,6 @@ private:
 
     vector<Location> foundSites;
 
-    string directionToString(Direction direction);
     bool isAtLocation(Location& position);
     void setPosition(Location next);
     string toResp(bool input){
@@ -69,9 +68,13 @@ private:
 public:
     // TODO: You'll need additional member functions for this class
     Rover(World& mars, Location initialLocation, Direction initialHeading, int initialBatteryLevel);
+    string directionToString(Direction direction);
 
+    int missionLength;
+    int checkStep = 0;
     bool executeCommand(char command);
     string toString();
+    bool successful = false;
 
     void executeMission(Mission &mission);
     bool reset = false;
