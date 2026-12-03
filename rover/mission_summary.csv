@@ -1,1 +1,4 @@
 mission,commands,goal_x,goal_y,successful,rejected,goal_reached,reset,samples,battery
+1,RRRRRRRRC,3,2,0,0,no,yes,0,40
+2,FSRFDLFFFP,1,1,0,0,no,no,1,19
+3,LFLFFFFRFC,0,0,0,0,no,yes,1,40
