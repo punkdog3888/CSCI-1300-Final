@@ -17,14 +17,16 @@ World::World(){
 }
 
 World::World(ifstream& file) {
-    file >> width >> height;      // read the two numbers from the first line
+    file >> width >> height;
 
     string line;
-    getline(file, line);          // consume the rest of that first line
+    getline(file, line);
 
     for (int row = 0; row < height; row++) {
         getline(file, line);
-        if (!line.empty() && line.back() == '\r') line.pop_back();   // Windows line endings
+        if (!line.empty() && line.back() == '\r'){
+            line.pop_back();
+        }
         worldVector.push_back(vector<char>(line.begin(), line.end()));
     }
 }
@@ -114,7 +116,7 @@ bool World::validateFile(ifstream& file){
         }
 
         if (line.length() != width){
-            cerr << "Error: too wide" << endl;
+            cerr << "Error: incorrect width" << endl;
             return false;
         }
 
@@ -141,6 +143,11 @@ bool World::validateFile(ifstream& file){
         return false;
     }
 
+    if (rowCount != height){
+        cerr << "Error: rowCount is not equal to given height." << endl;
+        return false;
+    }
+    
     return true;
 
 }

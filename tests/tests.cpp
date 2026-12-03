@@ -131,7 +131,7 @@ void testBatteryAndUnknown() {
 }
 
 void testCharging() {
-    ifstream worldFile("test_world.text");
+    ifstream worldFile("test_world.txt");
     World world(worldFile);
     Rover rover1(world, Location(0,0), Direction::EAST, 40);
     run(rover1, "RFFLFFFFF");

@@ -87,9 +87,8 @@ bool Rover::scan() {
     for (int dy = -1; dy <= 1; dy++){
         for (int dx = -1; dx <= 1; dx++){
             Location neighbor;
-            if (dx != 0 || dy != 0){
-                neighbor = {location.getX() + dx, location.getY() + dy};
-            }
+            neighbor = {location.getX() + dx, location.getY() + dy};
+            
 
             if (world.isSample(neighbor)){
                 bool alreadyFound = false;
