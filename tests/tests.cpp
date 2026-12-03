@@ -11,6 +11,7 @@
 
 #include <iostream>
 #include <string>
+#include <fstream>
 using namespace std;
 
 #include "../rover/Location.h"
@@ -56,9 +57,117 @@ void testSplit() {
           "split separates three comma-separated fields");
 }
 
+void writeFile(string fileName, string input){
+    ofstream file(fileName);
+    file << input;
+}
+
+void run(Rover& rover, string commands) {
+    Mission mission(commands);
+    rover.executeMission(mission);
+}
+
+bool isValid(string filename){
+    ifstream file(filename);
+    World world;
+    return world.validateFile(file);
+}
+
+void testMoves(){
+    ifstream worldFile("test_world.txt");
+    World world(worldFile);
+    Rover rover1(world, Location(0, 0), Direction::EAST, 40);
+
+    run(rover1, "F");
+    Location here = rover1.getLocation();
+    check(here.getX() == 1 && here.getY() == 0 && rover1.getBattery() == 36, "moving into sand costs 4");
+
+    Rover rover2(world, Location(0,0), Direction::EAST, 40);
+    run(rover2, "FFF");
+    here = rover2.getLocation();
+    check(here.getX() == 2 && here.getY() == 0 && rover2.getBattery() == 34, "Moving into a rock is rejected, costs nothing");
+
+    Rover rover3(world, Location(0,0), Direction::EAST, 40);
+    run(rover3, "LF");
+    here = rover3.getLocation();
+    check(here.getX() == 0 && here.getY() == 0 && rover3.getBattery() == 39, "moving out of bounds not allowed");
+}
+
+void testScanAndDrill() {
+    ifstream worldFile("test_world.txt");
+    World world(worldFile);
+    Rover rover1(world, Location(0,0), Direction::EAST, 40);
+    run(rover1, "S");
+    check(rover1.getFoundSites().size() == 1 && rover1.getBattery() == 37, "scan in corner staus inside grid, finds site");
+
+    Rover rover2(world, Location(0,0), Direction::EAST, 40);
+    run(rover2, "RFLFD"); //go to unscanned site
+    check(rover2.getSamplesCollected() == 0 && rover2.getBattery() == 34, "drilling into hidden site rejected");
+
+    Rover rover3(world, Location(0,0), Direction::EAST, 40);
+    run(rover3, "RFLF");
+    run(rover3, "S");
+    run(rover3, "D");
+
+    check(rover3.getSamplesCollected() == 1 && rover3.getBattery() == 26, "drilling a known site allowed");
+
+    check(!world.isSample(Location(1,1)), "a drilled site becomes open ground");
+
+}
+
+void testBatteryAndUnknown() {
+    ifstream worldFile("test_world.txt");
+    World world(worldFile);
+    Rover rover1(world, Location(0,0), Direction::EAST, 1);
+    run(rover1, "F");
+    Location here = rover1.getLocation();
+    check(here.getX() == 0 && here.getY() == 0 && rover1.getBattery() == 1 && rover1.getDirection() == Direction::EAST, "insufficient battery rejects, does nothing.");
+
+    Rover rover2(world, Location(0,0), Direction::EAST, 40);
+    run(rover2, "FXF");
+    here = rover2.getLocation();
+    check(here.getX() == 2 && here.getY() == 0 && rover2.getBattery() == 34, "unknown command is skipped");
+
+}
+
+void testCharging() {
+    ifstream worldFile("test_world.text");
+    World world(worldFile);
+    Rover rover1(world, Location(0,0), Direction::EAST, 40);
+    run(rover1, "RFFLFFFFF");
+    bool arrived = false;
+    Location here = rover1.getLocation();
+
+    if (here.getX() == 5 && here.getY() == 2 && rover1.getBattery() == 24){
+        arrived = true;
+    }
+    run(rover1, "C");
+    check(arrived && rover1.getBattery() == 40, "charging at a station other than beginning");
+}
+
+void testWorlds() {
+    ifstream testLoad("test_world.txt");
+    World world;
+    check(world.validateFile(testLoad), "a valid world file loads");
+
+    check(!isValid("bad_size.txt"), "a width over 20 is rejected");
+    check(!isValid("short_row.txt"), "a row shorter than the width is rejected");
+    check(!isValid("bad_char.txt"), "a bad terrain character is rejected");
+    check(!isValid("no_charger.txt"), "a map with no charging station is rejected");
+    check(!isValid("missing_rows.txt"), "fewer rows than the height is rejected");
+}
+
+
+
 int main() {
-    testLocation();
     testSplit();
+    testBatteryAndUnknown();
+    testCharging();
+    testLocation();
+    testMoves();
+    testScanAndDrill();
+    testWorlds();
+    
 
     // TODO: add your tests here. The project description lists the
     // tests you must include.
